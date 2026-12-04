@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EBRU — Specialty Coffee</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--espresso:#1a0f0a;--roast:#2d1a0e;--crema:#c8975a;--milk:#f0e6d3;--foam:#faf5ee;--steam:#e8d5b7;--accent:#d4783a;--bright:#f2c066}
+html{scroll-behavior:smooth}
+body{background:var(--espresso);color:var(--milk);font-family:'Cormorant Garamond',serif;overflow-x:hidden;cursor:none}
+.cursor{width:12px;height:12px;background:var(--crema);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .3s,height .3s;mix-blend-mode:difference}
+.cursor-ring{width:36px;height:36px;border:1px solid var(--crema);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s;opacity:.6}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:1000;opacity:.4}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:2rem 4rem}
+nav::before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(26,15,10,.92),transparent);pointer-events:none}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;letter-spacing:.3em;color:var(--crema);text-transform:uppercase;position:relative}
+.nav-links{display:flex;gap:3rem;list-style:none;font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;position:relative}
+.nav-links a{color:var(--steam);text-decoration:none;transition:color .3s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:1px;background:var(--crema);transform:scaleX(0);transform-origin:right;transition:transform .4s}
+.nav-links a:hover,.nav-links a.active{color:var(--crema)}
+.nav-links a:hover::after,.nav-links a.active::after{transform:scaleX(1);transform-origin:left}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;position:relative;z-index:200;padding:4px}
+.hamburger span{display:block;width:24px;height:1.5px;background:var(--crema);transition:all .4s}
+.hamburger.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+.hamburger.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+.mobile-menu{display:none;position:fixed;inset:0;background:rgba(26,15,10,.98);z-index:150;flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;opacity:0;pointer-events:none;transition:opacity .4s}
+.mobile-menu.open{opacity:1;pointer-events:all}
+.mobile-menu a{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:700;color:var(--foam);text-decoration:none;opacity:0;transform:translateY(20px);transition:opacity .4s,transform .4s,color .3s}
+.mobile-menu.open a{opacity:1;transform:translateY(0)}
+.mobile-menu.open a:nth-child(1){transition-delay:.1s}.mobile-menu.open a:nth-child(3){transition-delay:.2s}.mobile-menu.open a:nth-child(5){transition-delay:.3s}.mobile-menu.open a:nth-child(7){transition-delay:.4s}
+.mobile-menu a:hover{color:var(--crema)}
+.mm-line{width:40px;height:1px;background:rgba(200,151,90,.25)}
+
+/* HERO */
+.hero{position:relative;height:100vh;display:flex;align-items:center;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 80% at 60% 50%,#3d1f08,var(--espresso) 70%)}
+.coffee-ring{position:absolute;right:8%;top:50%;transform:translateY(-50%);width:520px;height:520px}
+.coffee-ring svg{width:100%;height:100%}
+.steam-container{position:absolute;right:calc(8% + 200px);top:calc(50% - 280px)}
+.steam-line{position:absolute;bottom:0;width:3px;background:linear-gradient(to top,transparent,rgba(200,151,90,.4),transparent);border-radius:2px;animation:steamRise 3s ease-in-out infinite}
+.steam-line:nth-child(1){left:0;height:80px;animation-delay:0s}.steam-line:nth-child(2){left:20px;height:110px;animation-delay:.4s}.steam-line:nth-child(3){left:40px;height:70px;animation-delay:.8s}.steam-line:nth-child(4){left:60px;height:95px;animation-delay:1.2s}.steam-line:nth-child(5){left:80px;height:60px;animation-delay:.2s}
+@keyframes steamRise{0%{opacity:0;transform:scaleX(1) translateY(0)}30%{opacity:1}70%{opacity:.6;transform:scaleX(1.4) translateY(-30px)}100%{opacity:0;transform:scaleX(.8) translateY(-60px)}}
+.bean{position:absolute;border-radius:50%;animation:beanFloat linear infinite}
+.bean::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(90deg);width:1.5px;height:70%;background:rgba(0,0,0,.4);border-radius:1px}
+@keyframes beanFloat{0%{transform:translateY(100vh) rotate(0deg);opacity:0}10%{opacity:.7}90%{opacity:.5}100%{transform:translateY(-20vh) rotate(360deg);opacity:0}}
+.hero-content{position:relative;z-index:10;padding-left:8%;max-width:55%}
+.hero-eyebrow{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.4em;text-transform:uppercase;color:var(--crema);margin-bottom:2rem;opacity:0;animation:fadeUp .8s ease .3s forwards;display:flex;align-items:center;gap:1rem}
+.hero-eyebrow::before{content:'';width:40px;height:1px;background:var(--crema)}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(4rem,9vw,8rem);font-weight:900;line-height:.92;color:var(--foam);opacity:0;animation:fadeUp .9s ease .5s forwards}
+.hero-title em{font-style:italic;color:var(--crema)}
+.hero-title .outline{-webkit-text-stroke:1px var(--crema);color:transparent}
+.hero-sub{margin-top:2.5rem;font-size:1.2rem;font-weight:300;color:var(--steam);max-width:420px;line-height:1.7;opacity:0;animation:fadeUp 1s ease .7s forwards}
+.hero-cta{margin-top:3rem;display:flex;gap:1.5rem;align-items:center;opacity:0;animation:fadeUp 1s ease .9s forwards}
+.btn-primary{background:var(--crema);color:var(--espresso);padding:1rem 2.5rem;font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;border:none;cursor:none;text-decoration:none;transition:background .3s,transform .3s;display:inline-block}
+.btn-primary:hover{background:var(--bright);transform:translateY(-2px)}
+.btn-ghost{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--steam);text-decoration:none;display:flex;align-items:center;gap:.8rem;transition:color .3s}
+.btn-ghost::after{content:'→';transition:transform .3s}
+.btn-ghost:hover{color:var(--crema)}
+.btn-ghost:hover::after{transform:translateX(6px)}
+.scroll-ind{position:absolute;bottom:3rem;left:8%;display:flex;flex-direction:column;align-items:center;gap:.5rem;font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;color:var(--crema);opacity:0;animation:fadeUp 1s ease 1.4s forwards;writing-mode:vertical-rl}
+.scroll-line{width:1px;height:60px;background:linear-gradient(to bottom,transparent,var(--crema));animation:scrollPulse 2s ease-in-out infinite}
+@keyframes scrollPulse{0%,100%{opacity:.3;transform:scaleY(.8)}50%{opacity:1;transform:scaleY(1)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.parallax-word{position:absolute;font-family:'Playfair Display',serif;font-weight:900;font-style:italic;color:transparent;-webkit-text-stroke:1px rgba(200,151,90,.05);pointer-events:none;white-space:nowrap;z-index:0}
+
+/* MARQUEE */
+.marquee-band{background:var(--crema);padding:1rem 0;overflow:hidden}
+.marquee-track{display:flex;animation:marquee 25s linear infinite;white-space:nowrap}
+.marquee-item{font-family:'Playfair Display',serif;font-size:.9rem;font-style:italic;color:var(--espresso);padding:0 2.5rem;display:flex;align-items:center;gap:2.5rem}
+.marquee-item::after{content:'✦';font-style:normal;font-size:.6rem}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* SHARED */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform .9s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.rd1{transition-delay:.15s}.rd2{transition-delay:.3s}.rd3{transition-delay:.45s}.rd4{transition-delay:.6s}
+.section-label{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.4em;text-transform:uppercase;color:var(--crema);margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem}
+.section-label::before{content:'';width:30px;height:1px;background:var(--crema)}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(2.5rem,4vw,3.8rem);line-height:1.1;color:var(--foam);margin-bottom:2rem}
+.section-title em{color:var(--crema);font-style:italic}
+.section-body{font-size:1.05rem;line-height:1.9;color:var(--steam);font-weight:300;margin-bottom:1.5rem}
+
+/* ============================================================
+   ORIGINS
+============================================================ */
+#origins{padding:9rem 8%;background:var(--espresso)}
+.origins-intro-row{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center;margin-bottom:6rem}
+.origins-visual{position:relative;height:640px;overflow:hidden;border:1px solid rgba(200,151,90,.1)}
+.topo-container{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.topo-svg{width:100%;height:100%;opacity:.15}
+.topo-path{fill:none;stroke:var(--crema);stroke-width:1;animation:topoAnim 8s ease-in-out infinite alternate}
+.topo-path:nth-child(odd){animation-delay:-2s}
+@keyframes topoAnim{from{stroke-dashoffset:1000;opacity:.3}to{stroke-dashoffset:0;opacity:1}}
+.origin-cards-stack{position:absolute;inset:40px;display:flex;flex-direction:column;justify-content:center;gap:1rem}
+.origin-card{background:rgba(45,26,14,.85);border:1px solid rgba(200,151,90,.2);padding:1.4rem 1.8rem;backdrop-filter:blur(10px);display:flex;align-items:center;gap:1.5rem;opacity:0;animation:slideIn .8s ease forwards}
+.origin-card:nth-child(1){animation-delay:.3s}.origin-card:nth-child(2){animation-delay:.6s}.origin-card:nth-child(3){animation-delay:.9s}
+@keyframes slideIn{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:translateX(0)}}
+.oc-flag{font-size:2.2rem;line-height:1;flex-shrink:0}
+.oc-info{flex:1}
+.oc-country{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;color:var(--crema)}
+.oc-name{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--foam)}
+.oc-notes{font-size:.85rem;color:var(--steam);font-style:italic}
+.oc-bar{width:50px;height:2px;background:linear-gradient(to right,var(--crema),transparent);margin-top:.4rem}
+.oc-alt{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--accent);text-align:right;line-height:1.4}
+.stats-row{display:flex;gap:3rem;margin-top:3rem;padding-top:3rem;border-top:1px solid rgba(200,151,90,.2)}
+.stat-num{font-family:'Playfair Display',serif;font-size:3rem;font-weight:700;color:var(--crema);line-height:1}
+.stat-unit{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--accent)}
+.stat-label{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--steam);margin-top:.3rem}
+
+/* Origin detail cards */
+.origin-deep-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-bottom:5rem}
+.odc{background:rgba(45,26,14,.5);border:1px solid rgba(200,151,90,.1);padding:2.5rem;transition:border-color .4s,background .4s}
+.odc:hover{border-color:rgba(200,151,90,.3);background:rgba(45,26,14,.95)}
+.odc-head{display:flex;align-items:flex-start;gap:1rem;margin-bottom:1.2rem}
+.odc-flag{font-size:2rem;line-height:1}
+.odc-country{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--foam);font-weight:700}
+.odc-region{font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.2em;color:var(--steam);margin-top:.2rem}
+.odc-alt{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--crema);margin-left:auto;border:1px solid rgba(200,151,90,.3);padding:.3rem .6rem;white-space:nowrap}
+.odc-line{width:50px;height:1px;background:linear-gradient(to right,var(--crema),transparent);margin-bottom:1.2rem}
+.odc-body{font-size:.9rem;line-height:1.85;color:var(--steam);font-weight:300}
+.odc-facts{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:1.2rem 0;padding:1rem;background:rgba(255,255,255,.02);border:1px solid rgba(200,151,90,.06)}
+.odc-fact{display:flex;align-items:center;gap:.4rem;font-size:.78rem;color:var(--milk)}
+.odc-harvest{font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--crema);padding-top:1rem;border-top:1px solid rgba(200,151,90,.1)}
+
+/* Trade pledge */
+.trade-pledge{background:linear-gradient(135deg,rgba(200,151,90,.07),rgba(26,15,10,.5));border:1px solid rgba(200,151,90,.2);padding:4rem;text-align:center}
+.tp-title{font-family:'Playfair Display',serif;font-size:2rem;color:var(--foam);margin:1rem 0}
+.tp-body{font-size:1rem;line-height:1.9;color:var(--steam);font-weight:300;max-width:720px;margin:0 auto 2.5rem}
+.tp-stats{display:flex;justify-content:center;align-items:center;gap:3rem}
+.tp-num{font-family:'Playfair Display',serif;font-size:2.5rem;color:var(--crema);font-weight:700}
+.tp-lbl{font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--steam);margin-top:.3rem}
+.tp-div{width:1px;height:60px;background:rgba(200,151,90,.2)}
+
+/* ============================================================
+   CRAFT
+============================================================ */
+#craft{padding:9rem 8%;background:var(--roast);position:relative}
+#craft::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,var(--crema),transparent)}
+.craft-intro{text-align:center;margin-bottom:5rem}
+.craft-intro-text{max-width:680px;margin:1.5rem auto 0;font-size:1.1rem;line-height:1.9;color:var(--steam);font-weight:300}
+.craft-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;margin-bottom:5rem}
+.craft-block{background:rgba(26,15,10,.6);border:1px solid rgba(200,151,90,.1);padding:3rem;transition:border-color .4s,background .4s}
+.craft-block:hover{background:rgba(26,15,10,.95);border-color:rgba(200,151,90,.3)}
+.craft-num{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.3em;color:var(--accent);margin-bottom:1rem}
+.craft-emoji{font-size:2.5rem;margin-bottom:1rem;display:block}
+.craft-title{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--foam);margin-bottom:.8rem}
+.craft-body{font-size:.95rem;line-height:1.85;color:var(--steam);font-weight:300;margin-bottom:1.5rem}
+.craft-tags{display:flex;gap:.5rem;flex-wrap:wrap}
+.craft-tag{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;color:var(--crema);border:1px solid rgba(200,151,90,.3);padding:.3rem .7rem}
+
+/* Process timeline */
+.process-wrap{margin-bottom:5rem}
+.process-timeline{display:flex;gap:0;position:relative;padding-top:2.5rem}
+.process-timeline::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,var(--crema),rgba(200,151,90,.2))}
+.ps{flex:1;padding:0 2rem;position:relative}
+.step-dot{width:14px;height:14px;border:2px solid var(--crema);border-radius:50%;background:var(--roast);position:absolute;top:-7px;left:2rem;animation:dotPulse 2s ease-in-out infinite}
+@keyframes dotPulse{0%,100%{box-shadow:0 0 0 0 rgba(200,151,90,.4)}50%{box-shadow:0 0 0 8px rgba(200,151,90,0)}}
+.step-number{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.2em;color:var(--accent);margin-bottom:.6rem}
+.step-name{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--foam);margin-bottom:.6rem}
+.step-desc{font-size:.9rem;color:var(--steam);line-height:1.7;font-weight:300}
+
+/* Brew guide */
+.brew-strip{background:rgba(26,15,10,.8);border:1px solid rgba(200,151,90,.15);padding:3rem;margin-bottom:5rem}
+.brew-label{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--crema);margin-bottom:2.5rem;text-align:center}
+.brew-methods{display:grid;grid-template-columns:repeat(4,1fr)}
+.brew-method{padding:2rem;text-align:center;border-right:1px solid rgba(200,151,90,.1)}
+.brew-method:last-child{border-right:none}
+.brew-emoji{font-size:2rem;margin-bottom:.8rem}
+.brew-name{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--foam);margin-bottom:.6rem}
+.brew-detail{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.1em;color:var(--crema);line-height:1.8;margin-bottom:.6rem}
+.brew-note{font-size:.85rem;font-style:italic;color:var(--steam)}
+
+/* Parallel tracks */
+.parallel-wrap{margin:0 -8%;overflow:hidden}
+.parallel-head{text-align:center;padding:4rem 8% 3rem}
+.p-tracks{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;height:400px}
+.track{position:relative;overflow:hidden}
+.track-lbl{position:absolute;top:1.5rem;left:1.5rem;font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.3em;text-transform:uppercase;color:var(--crema);opacity:.6}
+.track-1{background:linear-gradient(160deg,#1f0d05,#2d1a0e);display:flex;align-items:center;justify-content:center}
+.track-2{background:linear-gradient(160deg,#251209,#1a0f0a);display:flex;align-items:center;justify-content:center}
+.track-3{background:linear-gradient(160deg,#2d1a0e,#1f0d05);display:flex;align-items:center;justify-content:center;position:relative}
+.pour-svg{width:180px;height:270px}
+.beans-orbit{width:240px;height:240px;position:relative;animation:orbitSpin 12s linear infinite}
+.orbit-bean{position:absolute;width:18px;height:29px;border-radius:50%;transform-origin:120px 120px}
+.orbit-bean::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(90deg);width:1.5px;height:70%;background:rgba(26,15,10,.5)}
+.ob1{top:106px;left:111px;transform:rotate(0deg) translateY(-102px)}
+.ob2{top:106px;left:111px;transform:rotate(45deg) translateY(-102px)}
+.ob3{top:106px;left:111px;transform:rotate(90deg) translateY(-102px)}
+.ob4{top:106px;left:111px;transform:rotate(135deg) translateY(-102px)}
+.ob5{top:106px;left:111px;transform:rotate(180deg) translateY(-102px)}
+.ob6{top:106px;left:111px;transform:rotate(225deg) translateY(-102px)}
+.ob7{top:106px;left:111px;transform:rotate(270deg) translateY(-102px)}
+.ob8{top:106px;left:111px;transform:rotate(315deg) translateY(-102px)}
+@keyframes orbitSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.orbit-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:55px;height:55px;border-radius:50%;background:radial-gradient(circle,var(--crema),var(--accent));animation:cpulse 3s ease-in-out infinite;display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+@keyframes cpulse{0%,100%{box-shadow:0 0 0 0 rgba(200,151,90,.4)}50%{box-shadow:0 0 0 18px rgba(200,151,90,0)}}
+.wave-svg{position:absolute;width:120%;height:100%;left:-10%}
+.wave-path{fill:none;stroke:rgba(200,151,90,.35);stroke-width:2}
+.wave-path:nth-child(2){stroke:rgba(200,151,90,.18);stroke-width:1.5}
+.wave-path:nth-child(3){stroke:rgba(200,151,90,.08);stroke-width:1}
+.wave-txt{position:relative;z-index:2;font-family:'Playfair Display',serif;font-size:1.8rem;font-style:italic;color:var(--crema);opacity:.8;text-align:center}
+
+/* ============================================================
+   COLLECTION
+============================================================ */
+#origins,#craft,#collection,#story{scroll-margin-top:80px}
+#collection{padding:9rem 8%;background:var(--espresso)}
+.collection-top{text-align:center;margin-bottom:6rem}
+.product-detail{display:grid;grid-template-columns:400px 1fr;gap:5rem;align-items:center;padding:5rem 0;border-bottom:1px solid rgba(200,151,90,.1)}
+.product-detail:last-child{border-bottom:none}
+.pd-rev{grid-template-columns:1fr 400px}
+.pd-rev .pd-visual{order:2}
+.pd-rev .pd-info{order:1}
+.pd-visual{position:relative;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pd-v1{background:radial-gradient(ellipse at 50% 70%,#3d2008,#1a0f0a 70%)}
+.pd-v2{background:radial-gradient(ellipse at 50% 70%,#4a2010,#1a0f0a 70%)}
+.pd-v3{background:radial-gradient(ellipse at 50% 70%,#2d1508,#1a0f0a 70%)}
+.pd-badge{position:absolute;top:1.5rem;left:1.5rem;font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;background:var(--crema);color:var(--espresso);padding:.4rem .9rem}
+.pd-score{position:absolute;bottom:1.5rem;right:1.5rem;font-family:'Space Mono',monospace;font-size:.7rem;font-weight:700;background:var(--crema);color:var(--espresso);padding:.5rem 1rem}
+.pd-roast-lbl{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--accent);margin-bottom:.8rem}
+.pd-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,3.5vw,3rem);font-weight:900;color:var(--foam);line-height:1.05;margin-bottom:.6rem}
+.pd-origin{font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.04em;color:var(--crema);margin-bottom:1.5rem}
+.pd-desc{font-size:1rem;line-height:1.85;color:var(--steam);font-weight:300;margin-bottom:2rem}
+.pd-fl-lbl{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;color:var(--crema);margin-bottom:.8rem}
+.pd-flavors{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:2rem}
+.pd-chip{background:rgba(255,255,255,.04);border:1px solid rgba(200,151,90,.2);color:var(--steam);padding:.3rem .9rem;font-size:.82rem;font-style:italic;transition:background .3s}
+.pd-chip:hover{background:rgba(255,255,255,.09)}
+.pd-specs{display:grid;grid-template-columns:1fr 1fr;gap:.7rem 2rem;margin-bottom:2rem;padding:1.5rem;background:rgba(255,255,255,.02);border:1px solid rgba(200,151,90,.08)}
+.pd-spec-key{font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.pd-spec-val{font-size:.9rem;color:var(--milk);margin-top:.2rem}
+.pd-price-row{display:flex;align-items:center;gap:2rem;flex-wrap:wrap;padding-top:1.5rem;border-top:1px solid rgba(200,151,90,.15)}
+.pd-price{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--crema)}
+.pd-per{font-size:.9rem;color:var(--steam);font-family:'Space Mono',monospace}
+.pd-alt{font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.08em;color:var(--steam)}
+
+/* ============================================================
+   STORY
+============================================================ */
+#story{padding:9rem 8%;background:var(--roast);position:relative;overflow:hidden}
+#story::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,var(--crema),transparent)}
+.story-bg-word{position:absolute;font-family:'Playfair Display',serif;font-size:28vw;font-weight:900;font-style:italic;color:transparent;-webkit-text-stroke:1px rgba(200,151,90,.04);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;z-index:0}
+.story-head{text-align:center;margin-bottom:5rem;position:relative;z-index:1}
+.story-intro{max-width:680px;margin:1.5rem auto 0;font-size:1.1rem;line-height:1.9;color:var(--steam);font-weight:300;text-align:center}
+.story-chapters{max-width:900px;margin:0 auto 6rem;position:relative;z-index:1}
+.sc{display:grid;grid-template-columns:100px 1fr;gap:3rem;padding:3rem 0;border-bottom:1px solid rgba(200,151,90,.1)}
+.sc:last-child{border-bottom:none}
+.sc-year{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--crema);opacity:.5;line-height:1}
+.sc-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--foam);margin-bottom:1rem}
+.sc-body{font-size:1rem;line-height:1.9;color:var(--steam);font-weight:300;margin-bottom:.8rem}
+
+/* Team */
+.team-wrap{position:relative;z-index:1;margin-bottom:5rem}
+.team-lbl-row{text-align:center;margin-bottom:3rem}
+.team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+.team-member{background:rgba(26,15,10,.5);border:1px solid rgba(200,151,90,.1);padding:2.5rem 2rem;text-align:center;transition:background .3s,border-color .3s}
+.team-member:hover{background:rgba(26,15,10,.95);border-color:rgba(200,151,90,.3)}
+.tm-avatar{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--foam);margin:0 auto 1.2rem}
+.tm-name{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--foam);margin-bottom:.3rem}
+.tm-role{font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.15em;text-transform:uppercase;color:var(--crema);margin-bottom:1rem}
+.tm-note{font-size:.85rem;line-height:1.7;color:var(--steam);font-style:italic}
+
+/* Press */
+.press-wrap{position:relative;z-index:1;border:1px solid rgba(200,151,90,.1);padding:2.5rem 3rem;margin-bottom:5rem}
+.press-lbl{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;color:var(--crema);margin-bottom:1.5rem}
+.press-logos{display:flex;align-items:center;gap:2rem;flex-wrap:wrap}
+.press-logo{font-family:'Playfair Display',serif;font-size:.95rem;color:var(--foam);font-style:italic}
+.press-logo span{display:block;font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.1em;color:var(--steam);font-style:normal;margin-top:.2rem}
+.press-sep{color:rgba(200,151,90,.3);font-size:1.5rem}
+
+/* Testimonials */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-bottom:5rem;position:relative;z-index:1}
+.tcard{background:rgba(26,15,10,.6);border:1px solid rgba(200,151,90,.1);padding:2.5rem;transition:border-color .4s,background .4s}
+.tcard:hover{border-color:rgba(200,151,90,.3);background:rgba(26,15,10,.95)}
+.tcard-stars{color:var(--bright);font-size:.85rem;letter-spacing:.15em;margin-bottom:1.2rem}
+.tcard-quote{font-size:1rem;line-height:1.8;color:var(--steam);font-style:italic;margin-bottom:1.5rem;font-weight:300}
+.tcard-author{font-family:'Playfair Display',serif;font-size:1rem;color:var(--foam);font-weight:700}
+.tcard-role{font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.15em;color:var(--crema);margin-top:.3rem}
+
+/* Data band */
+.data-band{display:grid;grid-template-columns:1fr 1fr;gap:4rem;padding:4rem;background:rgba(26,15,10,.5);border:1px solid rgba(200,151,90,.08);position:relative;z-index:1}
+.data-band::after{content:'';position:absolute;left:50%;top:10%;bottom:10%;width:1px;background:linear-gradient(to bottom,transparent,var(--crema),transparent)}
+.data-quote{font-family:'Playfair Display',serif;font-size:1.6rem;font-style:italic;color:var(--foam);line-height:1.5;padding-left:2rem;position:relative}
+.data-quote::before{content:'"';position:absolute;top:-1rem;left:0;font-size:5rem;color:var(--crema);opacity:.22;line-height:1}
+.data-author{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--crema);margin-top:1.5rem}
+.data-items{display:flex;flex-direction:column;justify-content:center;gap:1.5rem}
+.data-item{display:flex;align-items:baseline;gap:1rem}
+.data-val{font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:700;color:var(--crema);line-height:1}
+.data-lbl{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--steam)}
+.data-bar-wrap{height:2px;background:rgba(200,151,90,.12);margin-top:.4rem}
+.data-bar-fill{height:100%;background:linear-gradient(to right,var(--crema),var(--accent));animation:barGrow 2s ease forwards}
+@keyframes barGrow{from{width:0}}
+
+/* FOOTER */
+footer{padding:6rem 8% 2rem;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:4rem;border-top:1px solid rgba(200,151,90,.12)}
+.footer-brand{font-family:'Playfair Display',serif;font-size:3rem;font-weight:900;color:var(--crema);letter-spacing:.1em;margin-bottom:1rem}
+.footer-tagline{font-style:italic;color:var(--steam);font-size:.95rem;line-height:1.7;max-width:280px}
+.footer-links{display:flex;gap:.8rem;margin-top:1.5rem}
+.footer-link-btn{font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--crema);text-decoration:none;border:1px solid rgba(200,151,90,.3);padding:.5rem 1rem;transition:border-color .3s}
+.footer-link-btn:hover{border-color:var(--crema)}
+.footer-col h4{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--crema);margin-bottom:1.5rem}
+.footer-col ul{list-style:none}
+.footer-col ul li{margin-bottom:.8rem;font-size:.9rem;color:var(--steam);transition:color .3s}
+.footer-col ul li:hover{color:var(--crema)}
+.footer-bottom{padding:1.5rem 8%;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(200,151,90,.07);font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.15em;color:rgba(240,230,211,.3)}
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media(max-width:1024px){
+  nav{padding:1.5rem 2.5rem}
+  .origins-intro-row{grid-template-columns:1fr;gap:3rem}
+  .origins-visual{height:420px}
+  .origin-deep-grid{grid-template-columns:1fr}
+  .craft-grid{grid-template-columns:1fr}
+  .brew-methods{grid-template-columns:1fr 1fr}
+  .brew-method{border-right:none;border-bottom:1px solid rgba(200,151,90,.1)}
+  .brew-method:nth-last-child(-n+2){border-bottom:none}
+  .product-detail,.pd-rev{grid-template-columns:1fr;gap:3rem}
+  .pd-rev .pd-visual,.pd-rev .pd-info{order:0}
+  .pd-visual{max-width:360px;margin:0 auto;width:100%}
+  .team-grid{grid-template-columns:repeat(2,1fr)}
+  .testi-grid{grid-template-columns:1fr}
+  .data-band{grid-template-columns:1fr}
+  .data-band::after{display:none}
+  .p-tracks{grid-template-columns:1fr 1fr;height:auto}
+  .track{height:300px}
+  .track-3{grid-column:1/-1;height:200px}
+  footer{grid-template-columns:1fr 1fr;gap:3rem}
+  footer>div:first-child{grid-column:1/-1}
+  .tp-stats{gap:2rem}
+}
+@media(max-width:768px){
+  body{cursor:auto}
+  .cursor,.cursor-ring{display:none}
+  nav{padding:1.2rem 1.5rem}
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .mobile-menu{display:flex}
+  .hero{height:100svh;align-items:flex-end;padding-bottom:5rem}
+  .hero-bg{background:radial-gradient(ellipse 120% 60% at 50% 30%,#3d1f08,var(--espresso) 70%)}
+  .hero-content{padding:0 1.5rem;max-width:100%;text-align:center}
+  .hero-eyebrow{justify-content:center}
+  .hero-title{font-size:clamp(3rem,14vw,5rem)}
+  .hero-sub{font-size:1rem;max-width:100%;margin:1.5rem auto 0}
+  .hero-cta{flex-direction:column;align-items:center;gap:1.2rem;margin-top:2rem}
+  .btn-primary{width:100%;text-align:center}
+  .coffee-ring{width:280px;height:280px;right:50%;top:18%;transform:translateX(50%) !important;opacity:.45}
+  .steam-container,.scroll-ind,.parallax-word,.bean{display:none}
+  #origins,#craft,#collection,#story{padding:5rem 1.5rem}
+  .origins-visual{height:320px}
+  .origin-cards-stack{inset:20px;gap:.8rem}
+  .origin-card{padding:1rem;gap:1rem}
+  .oc-alt{display:none}
+  .stats-row{flex-wrap:wrap;gap:1.5rem}
+  .stat-num{font-size:2.2rem}
+  .odc{padding:2rem 1.5rem}
+  .odc-facts{grid-template-columns:1fr}
+  .trade-pledge{padding:2.5rem 1.5rem}
+  .tp-stats{flex-direction:column;gap:1.5rem}
+  .tp-div{width:60px;height:1px}
+  .craft-block{padding:2rem}
+  .brew-strip{padding:2rem 1.5rem}
+  .brew-methods{grid-template-columns:1fr}
+  .brew-method{border-right:none;border-bottom:1px solid rgba(200,151,90,.1)}
+  .brew-method:last-child{border-bottom:none}
+  .process-timeline{flex-direction:column;gap:2.5rem;padding-top:0}
+  .process-timeline::before{display:none}
+  .ps{padding:0 0 0 2rem;border-left:1px solid rgba(200,151,90,.3);position:relative}
+  .step-dot{position:absolute;left:-7px;top:4px}
+  .parallel-wrap{margin:0 -1.5rem}
+  .parallel-head{padding:3rem 1.5rem 2rem}
+  .p-tracks{grid-template-columns:1fr;height:auto}
+  .track,.track-3{height:260px;grid-column:auto}
+  .pour-svg{width:120px;height:185px}
+  .beans-orbit{width:180px;height:180px}
+  .ob1,.ob2,.ob3,.ob4,.ob5,.ob6,.ob7,.ob8{transform-origin:90px 90px !important;top:76px;left:81px}
+  .ob1{transform:rotate(0deg) translateY(-76px)}.ob2{transform:rotate(45deg) translateY(-76px)}.ob3{transform:rotate(90deg) translateY(-76px)}.ob4{transform:rotate(135deg) translateY(-76px)}.ob5{transform:rotate(180deg) translateY(-76px)}.ob6{transform:rotate(225deg) translateY(-76px)}.ob7{transform:rotate(270deg) translateY(-76px)}.ob8{transform:rotate(315deg) translateY(-76px)}
+  .wave-txt{font-size:1.4rem}
+  .pd-specs{grid-template-columns:1fr}
+  .pd-price-row{gap:1rem}
+  .pd-name{font-size:2rem}
+  .sc{grid-template-columns:60px 1fr;gap:1.5rem;padding:2rem 0}
+  .sc-year{font-size:1.3rem}
+  .team-grid{grid-template-columns:1fr 1fr;gap:2px}
+  .team-member{padding:1.8rem 1.2rem}
+  .press-logos{flex-direction:column;gap:1.2rem}
+  .press-sep{display:none}
+  .data-band{padding:2.5rem 1.5rem;gap:2.5rem}
+  .data-quote{font-size:1.2rem;padding-left:1.2rem}
+  footer{grid-template-columns:1fr 1fr;padding:4rem 1.5rem 2rem;gap:2rem}
+  footer>div:first-child{grid-column:1/-1}
+  .footer-brand{font-size:2rem}
+  .footer-bottom{flex-direction:column;gap:.5rem;text-align:center;padding:1.5rem}
+  .section-label{justify-content:center}
+  .section-title{font-size:clamp(2rem,8vw,3rem)}
+}
+@media(max-width:480px){
+  .hero-title{font-size:clamp(2.5rem,13vw,4rem)}
+  .team-grid{grid-template-columns:1fr}
+  .sc{grid-template-columns:1fr;gap:.5rem}
+  .sc-year{font-size:1rem;opacity:1;color:var(--accent)}
+  footer{grid-template-columns:1fr}
+  .stats-row{flex-direction:column;gap:1.5rem}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="javascript:void(0)" onclick="goTo('origins')">Origins</a>
+  <div class="mm-line"></div>
+  <a href="javascript:void(0)" onclick="goTo('craft')">Craft</a>
+  <div class="mm-line"></div>
+  <a href="javascript:void(0)" onclick="goTo('collection')">Collection</a>
+  <div class="mm-line"></div>
+  <a href="javascript:void(0)" onclick="goTo('story')">Story</a>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">EBRU</div>
+  <ul class="nav-links">
+    <li><a href="javascript:void(0)" onclick="goTo('origins')" data-target="origins">Origins</a></li>
+    <li><a href="javascript:void(0)" onclick="goTo('craft')" data-target="craft">Craft</a></li>
+    <li><a href="javascript:void(0)" onclick="goTo('collection')" data-target="collection">Collection</a></li>
+    <li><a href="javascript:void(0)" onclick="goTo('story')" data-target="story">Story</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMM()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ██████ HERO ██████ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="bean" style="left:12%;width:14px;height:22px;background:#3d1f08;animation-duration:14s;animation-delay:0s"></div>
+  <div class="bean" style="left:22%;width:10px;height:16px;background:#4a2510;animation-duration:18s;animation-delay:3s"></div>
+  <div class="bean" style="left:4%;width:18px;height:28px;background:#2d1a0e;animation-duration:22s;animation-delay:6s"></div>
+  <div class="parallax-word" style="font-size:22vw;bottom:-5%;right:-5%;opacity:.4">EBRU</div>
+
+  <div class="coffee-ring" id="coffeeRing">
+    <svg viewBox="0 0 520 520" fill="none">
+      <circle cx="260" cy="260" r="250" stroke="rgba(200,151,90,.07)" stroke-width="1"/>
+      <circle cx="260" cy="260" r="220" stroke="rgba(200,151,90,.05)" stroke-width="1"/>
+      <ellipse cx="260" cy="300" rx="160" ry="20" fill="rgba(45,26,14,.6)"/>
+      <path d="M100 240 L120 380 Q260 420 400 380 L420 240 Z" fill="rgba(45,26,14,.8)" stroke="rgba(200,151,90,.3)" stroke-width="1.5"/>
+      <ellipse cx="260" cy="385" rx="180" ry="20" fill="rgba(30,18,10,.9)" stroke="rgba(200,151,90,.2)" stroke-width="1"/>
+      <ellipse cx="260" cy="240" rx="155" ry="25" fill="#1a0f0a"/>
+      <ellipse cx="260" cy="240" rx="140" ry="22" fill="rgba(200,151,90,.12)"/>
+      <circle cx="260" cy="240" r="100" fill="none" stroke="rgba(200,151,90,.22)" stroke-width="2"><animateTransform attributeName="transform" type="rotate" from="0 260 240" to="360 260 240" dur="15s" repeatCount="indefinite"/></circle>
+      <circle cx="260" cy="240" r="68" fill="none" stroke="rgba(200,151,90,.17)" stroke-width="1.5"><animateTransform attributeName="transform" type="rotate" from="360 260 240" to="0 260 240" dur="10s" repeatCount="indefinite"/></circle>
+      <circle cx="260" cy="240" r="38" fill="none" stroke="rgba(200,151,90,.26)" stroke-width="1"><animateTransform attributeName="transform" type="rotate" from="0 260 240" to="360 260 240" dur="6s" repeatCount="indefinite"/></circle>
+      <path d="M230 235 Q220 225 220 218 Q220 210 228 210 Q234 210 235 218 Q236 210 242 210 Q250 210 250 218 Q250 225 240 235 L235 242 Z" fill="rgba(240,230,211,.25)"><animateTransform attributeName="transform" type="rotate" from="0 260 240" to="360 260 240" dur="20s" repeatCount="indefinite"/></path>
+      <path d="M420 270 Q480 270 480 310 Q480 350 420 350" stroke="rgba(200,151,90,.4)" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <path d="M420 280 Q470 280 470 310 Q470 340 420 340" stroke="rgba(45,26,14,.9)" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <circle cx="260" cy="240" r="3" fill="rgba(200,151,90,.6)"/>
+      <circle cx="260" cy="60" r="6" fill="var(--crema)" opacity=".6"><animateTransform attributeName="transform" type="rotate" from="0 260 240" to="360 260 240" dur="8s" repeatCount="indefinite"/></circle>
+    </svg>
+  </div>
+
+  <div class="steam-container">
+    <div class="steam-line"></div><div class="steam-line"></div><div class="steam-line"></div><div class="steam-line"></div><div class="steam-line"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">Est. 2019 — Single Origin · Bandra, Mumbai</div>
+    <h1 class="hero-title">The<br><em>Art</em> of<br><span class="outline">Perfect</span><br>Coffee</h1>
+    <p class="hero-sub">Where ancient harvesting traditions meet modern roasting precision. Every cup a ritual. Every sip a journey.</p>
+    <div class="hero-cta">
+      <a href="javascript:void(0)" onclick="goTo('collection')" class="btn-primary">Explore Collection</a>
+      <a href="javascript:void(0)" onclick="goTo('story')" class="btn-ghost">Our Story</a>
+    </div>
+  </div>
+  <div class="scroll-ind"><div class="scroll-line"></div>Scroll</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-band">
+  <div class="marquee-track">
+    <span class="marquee-item">Single Origin</span><span class="marquee-item">Small Batch Roasted</span><span class="marquee-item">Direct Trade</span><span class="marquee-item">Specialty Grade</span><span class="marquee-item">Ethically Sourced</span><span class="marquee-item">Award Winning</span><span class="marquee-item">Artisan Crafted</span>
+    <span class="marquee-item">Single Origin</span><span class="marquee-item">Small Batch Roasted</span><span class="marquee-item">Direct Trade</span><span class="marquee-item">Specialty Grade</span><span class="marquee-item">Ethically Sourced</span><span class="marquee-item">Award Winning</span><span class="marquee-item">Artisan Crafted</span>
+  </div>
+</div>
+
+<!-- ██████ ORIGINS ██████ -->
+<section id="origins">
+  <div class="origins-intro-row">
+    <div class="origins-visual reveal">
+      <div class="topo-container">
+        <svg class="topo-svg" viewBox="0 0 600 700" preserveAspectRatio="xMidYMid slice">
+          <path class="topo-path" d="M50,350 Q150,280 300,320 Q450,360 550,290" stroke-dasharray="600" style="animation-duration:6s"/>
+          <path class="topo-path" d="M30,380 Q130,310 300,350 Q470,390 570,320" stroke-dasharray="600" style="animation-duration:7s;animation-delay:-1s"/>
+          <path class="topo-path" d="M10,410 Q110,340 300,380 Q490,420 590,350" stroke-dasharray="600" style="animation-duration:8s;animation-delay:-2s"/>
+          <path class="topo-path" d="M50,320 Q200,250 300,290 Q400,330 550,260" stroke-dasharray="600" style="animation-duration:9s"/>
+          <circle cx="200" cy="200" r="80" class="topo-path" stroke-dasharray="500" style="animation-duration:12s"/>
+          <circle cx="400" cy="150" r="60" class="topo-path" stroke-dasharray="400" style="animation-duration:10s;animation-delay:-3s"/>
+          <circle cx="300" cy="500" r="70" class="topo-path" stroke-dasharray="440" style="animation-duration:11s;animation-delay:-2s"/>
+        </svg>
+      </div>
+      <div class="origin-cards-stack">
+        <div class="origin-card">
+          <div class="oc-flag">🇪🇹</div>
+          <div class="oc-info"><div class="oc-country">Ethiopia</div><div class="oc-name">Yirgacheffe</div><div class="oc-notes">Jasmine · Bergamot · Stone Fruit</div><div class="oc-bar"></div></div>
+          <div class="oc-alt">1,900m<br><span style="color:var(--steam);font-size:.45rem">ALTITUDE</span></div>
+        </div>
+        <div class="origin-card">
+          <div class="oc-flag">🇨🇴</div>
+          <div class="oc-info"><div class="oc-country">Colombia</div><div class="oc-name">Huila Reserve</div><div class="oc-notes">Chocolate · Red Apple · Caramel</div><div class="oc-bar" style="background:linear-gradient(to right,var(--accent),transparent)"></div></div>
+          <div class="oc-alt">1,750m<br><span style="color:var(--steam);font-size:.45rem">ALTITUDE</span></div>
+        </div>
+        <div class="origin-card">
+          <div class="oc-flag">🇵🇪</div>
+          <div class="oc-info"><div class="oc-country">Peru</div><div class="oc-name">Geisha Micro-lot</div><div class="oc-notes">Peach · Rose Water · Honey</div><div class="oc-bar" style="background:linear-gradient(to right,var(--bright),transparent)"></div></div>
+          <div class="oc-alt">2,100m<br><span style="color:var(--steam);font-size:.45rem">ALTITUDE</span></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="section-label reveal">The Origin</div>
+      <h2 class="section-title reveal rd1">Where Soil Meets <em>Soul</em></h2>
+      <p class="section-body reveal rd2">We don't buy coffee from catalogues. We travel the equatorial belt to forge direct relationships with farmers who share our obsession. The altitude, the rainfall, centuries of cultivation knowledge — it all ends up in your cup.</p>
+      <p class="section-body reveal rd3">Traceability isn't a marketing term for us. Every batch carries GPS coordinates of the farm, the harvest date, and the name of the family who grew it.</p>
+      <div class="stats-row reveal rd4">
+        <div class="stat"><div class="stat-num">17<span class="stat-unit">+</span></div><div class="stat-label">Farm Partners</div></div>
+        <div class="stat"><div class="stat-num">8<span class="stat-unit">k</span></div><div class="stat-label">Bags This Year</div></div>
+        <div class="stat"><div class="stat-num">94<span class="stat-unit">★</span></div><div class="stat-label">Top SCA Score</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="origin-deep-grid">
+    <div class="odc reveal">
+      <div class="odc-head"><div class="odc-flag">🇪🇹</div><div><div class="odc-country">Ethiopia</div><div class="odc-region">Yirgacheffe, Gedeo Zone</div></div><div class="odc-alt">1,900m</div></div>
+      <div class="odc-line"></div>
+      <p class="odc-body">Ethiopia is the birthplace of Coffea arabica. The Gedeo Zone uses a unique agro-forestry system called "garden coffee" — trees grown in dense shade alongside banana and enset plants. This multi-canopy approach keeps soil moist, regulates temperature, and produces the signature floral aromatics Yirgacheffe is celebrated for worldwide.</p>
+      <p class="odc-body" style="margin-top:.8rem">The Kochere Cooperative we partner with represents 1,200 smallholder farmers, each with plots averaging just 0.5 hectares. Processing is done communally at a central wet mill where cherries are hand-sorted three times before pulping.</p>
+      <div class="odc-facts">
+        <div class="odc-fact">☀️ Avg. Temp: 18°C</div><div class="odc-fact">🌧️ 1,600mm Rainfall/yr</div>
+        <div class="odc-fact">🌱 Shade-Grown</div><div class="odc-fact">👨‍👩‍👧 1,200 Members</div>
+      </div>
+      <div class="odc-harvest">Harvest Window: October — January</div>
+    </div>
+    <div class="odc reveal rd1">
+      <div class="odc-head"><div class="odc-flag">🇨🇴</div><div><div class="odc-country">Colombia</div><div class="odc-region">Huila Department</div></div><div class="odc-alt">1,750m</div></div>
+      <div class="odc-line" style="background:linear-gradient(to right,var(--accent),transparent)"></div>
+      <p class="odc-body">Huila's two mountain ranges create a valley microclimate where dramatic diurnal temperature swings force the coffee cherry to develop over a longer period — building complexity at the cellular level.</p>
+      <p class="odc-body" style="margin-top:.8rem">Rodrigo Muñoz uses a modified process he calls "semi-lavado": 12-hour water fermentation, then 10 hours dry fermentation, then 18 days drying on clay patios. Three generations of Muñoz family knowledge in every cup.</p>
+      <div class="odc-facts">
+        <div class="odc-fact">🌡️ 14°C Diurnal Swing</div><div class="odc-fact">🏔️ Volcanic Andisol Soil</div>
+        <div class="odc-fact">🌿 Organic Only</div><div class="odc-fact">🏡 Single-Farm Lot</div>
+      </div>
+      <div class="odc-harvest">Harvest Window: September — December</div>
+    </div>
+    <div class="odc reveal rd2">
+      <div class="odc-head"><div class="odc-flag">🇵🇪</div><div><div class="odc-country">Peru</div><div class="odc-region">Junín Region, Chanchamayo</div></div><div class="odc-alt">2,100m</div></div>
+      <div class="odc-line" style="background:linear-gradient(to right,var(--bright),transparent)"></div>
+      <p class="odc-body">At 2,100m, Don Alejandro Quispe's micro-lot slows cherry maturation by 40% compared to sea level. Nights are cold enough that he sleeps under two blankets in July. This slow development is the secret behind Geisha No.7's extraordinary complexity.</p>
+      <p class="odc-body" style="margin-top:.8rem">Lot No.7 — the seventh harvest from Geisha plants sourced from Panama's Hacienda La Esmeralda — is the finest we've ever received: 120-hour extended natural fermentation, winey, tropical, borderline vinous.</p>
+      <div class="odc-facts">
+        <div class="odc-fact">❄️ Night Temp: 8–12°C</div><div class="odc-fact">🫘 Geisha Variety</div>
+        <div class="odc-fact">📦 Micro-lot: 40 Bags</div><div class="odc-fact">🎖️ CoE Runner-Up 2024</div>
+      </div>
+      <div class="odc-harvest">Harvest Window: June — September</div>
+    </div>
+  </div>
+
+  <div class="trade-pledge reveal">
+    <div style="font-size:2.5rem">🤝</div>
+    <h3 class="tp-title">Our Direct Trade Pledge</h3>
+    <p class="tp-body">We pay a minimum of 40% above the Fair Trade market price — not because we have to, but because the math of quality demands it. When farmers earn more, they invest in better infrastructure, hire more pickers, take more time. Quality is not separate from ethics. It is its consequence.</p>
+    <div class="tp-stats">
+      <div><div class="tp-num">+40%</div><div class="tp-lbl">Above Fair Trade Floor</div></div>
+      <div class="tp-div"></div>
+      <div><div class="tp-num">100%</div><div class="tp-lbl">Traceability Guaranteed</div></div>
+      <div class="tp-div"></div>
+      <div><div class="tp-num">3+</div><div class="tp-lbl">Years Per Partnership</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ██████ CRAFT ██████ -->
+<section id="craft">
+  <div class="craft-intro reveal">
+    <div class="section-label" style="justify-content:center">The Craft</div>
+    <h2 class="section-title" style="text-align:center">Everything Starts<br>With <em>Obsession</em></h2>
+    <p class="craft-intro-text">EBRU's roasting philosophy has one rule: never compromise the bean. Every decision — from fermentation hours to drum temperature curves — is made in service of what's already inside the cherry.</p>
+  </div>
+
+  <div class="craft-grid">
+    <div class="craft-block reveal">
+      <div class="craft-num">01 / ROAST</div>
+      <div class="craft-emoji">🌡️</div>
+      <div class="craft-title">Roast Philosophy</div>
+      <p class="craft-body">We roast on a 12 kg Probat drum at 185–210°C, profiling each lot individually. No two origins share a profile. Light roasts are pulled at first crack to preserve floral esters; our naturals go a touch further to coax out fruit sugars. Every roast is cupped blind at 24 and 72 hours before release approval.</p>
+      <div class="craft-tags"><span class="craft-tag">Probat P12</span><span class="craft-tag">Hand Profiled</span><span class="craft-tag">Blind Cupped</span></div>
+    </div>
+    <div class="craft-block reveal rd1">
+      <div class="craft-num">02 / WATER</div>
+      <div class="craft-emoji">💧</div>
+      <div class="craft-title">Water & Extraction</div>
+      <p class="craft-body">We filter and mineralise our water to 150 ppm TDS with a 4:1 magnesium-to-calcium ratio — the sweet spot for bright, acidic coffees. Grind size is adjusted twice daily based on humidity. Brew ratios are published with every batch so you can replicate our results at home.</p>
+      <div class="craft-tags"><span class="craft-tag">150 ppm TDS</span><span class="craft-tag">1:16 Ratio</span><span class="craft-tag">93°C Temp</span></div>
+    </div>
+    <div class="craft-block reveal rd2">
+      <div class="craft-num">03 / TIME</div>
+      <div class="craft-emoji">⏳</div>
+      <div class="craft-title">Degassing & Freshness</div>
+      <p class="craft-body">Coffee releases CO₂ for 72 hours post-roast. We wait. Sealing too early traps gas that disrupts extraction; too late and oxidation sets in. Our valve bags are sealed at exactly 72 hours. Best consumed between days 4–21 — printed on every bag alongside roast date, harvest lot, and processing method.</p>
+      <div class="craft-tags"><span class="craft-tag">72h Degass</span><span class="craft-tag">One-Way Valve</span><span class="craft-tag">Roast-Dated</span></div>
+    </div>
+    <div class="craft-block reveal rd3">
+      <div class="craft-num">04 / QC</div>
+      <div class="craft-emoji">📊</div>
+      <div class="craft-title">Quality Control</div>
+      <p class="craft-body">Every lot scores 86+ on the SCA scale. Our head roaster holds a Q-Grader certification — one of fewer than 7,000 globally. We cup each lot three times: at origin green, at arrival post-rest, and post-roast. If it doesn't hit our internal threshold, we don't release it. Full stop.</p>
+      <div class="craft-tags"><span class="craft-tag">86+ SCA</span><span class="craft-tag">Q-Grader</span><span class="craft-tag">3× Cupped</span></div>
+    </div>
+  </div>
+
+  <div class="process-wrap reveal">
+    <div class="section-label" style="margin-bottom:3rem">From Cherry to Cup</div>
+    <div class="process-timeline">
+      <div class="ps"><div class="step-dot"></div><div class="step-number">01 / HARVEST</div><div class="step-name">Hand-Picked</div><p class="step-desc">Only ripe cherries selected. Uniform sweetness guaranteed across every batch.</p></div>
+      <div class="ps"><div class="step-dot" style="animation-delay:.4s"></div><div class="step-number">02 / PROCESS</div><div class="step-name">Washed</div><p class="step-desc">24–36h fermentation in clean water removes fruit while preserving origin character.</p></div>
+      <div class="ps"><div class="step-dot" style="animation-delay:.8s"></div><div class="step-number">03 / DRY</div><div class="step-name">Raised Beds</div><p class="step-desc">21 days on African raised beds, turned every two hours for even moisture reduction.</p></div>
+      <div class="ps"><div class="step-dot" style="animation-delay:1.2s"></div><div class="step-number">04 / ROAST</div><div class="step-name">Drum Roast</div><p class="step-desc">Each roast hand-profiled on a 12 kg Probat. Never repeated exactly — every batch unique.</p></div>
+      <div class="ps"><div class="step-dot" style="animation-delay:1.6s"></div><div class="step-number">05 / REST</div><div class="step-name">72h Degass</div><p class="step-desc">We wait for CO₂ release before sealing. Patience is the final ingredient.</p></div>
+    </div>
+  </div>
+
+  <div class="brew-strip reveal">
+    <div class="brew-label">Brew Guides — Our Recommended Methods</div>
+    <div class="brew-methods">
+      <div class="brew-method"><div class="brew-emoji">☕</div><div class="brew-name">Pour Over</div><div class="brew-detail">20g · 320ml · 93°C · 3 min 30s</div><div class="brew-note">Best for: Yirga Dawn, Geisha No.7</div></div>
+      <div class="brew-method"><div class="brew-emoji">🫙</div><div class="brew-name">French Press</div><div class="brew-detail">30g · 500ml · 94°C · 4 min steep</div><div class="brew-note">Best for: Huila Reserve, Dark Blends</div></div>
+      <div class="brew-method"><div class="brew-emoji">🧊</div><div class="brew-name">Cold Brew</div><div class="brew-detail">80g · 1L water · 12–16h · Fridge</div><div class="brew-note">Best for: Huila Reserve, Naturals</div></div>
+      <div class="brew-method"><div class="brew-emoji">🔬</div><div class="brew-name">AeroPress</div><div class="brew-detail">18g · 250ml · 88°C · 2 min total</div><div class="brew-note">Best for: All single origins</div></div>
+    </div>
+  </div>
+
+  <!-- Parallel animation tracks -->
+  <div class="parallel-wrap">
+    <div class="parallel-head">
+      <div class="section-label" style="justify-content:center">Motion & Process</div>
+      <h3 class="section-title" style="text-align:center;font-size:clamp(1.8rem,3vw,2.8rem)">Three Expressions of <em>Coffee</em></h3>
+    </div>
+    <div class="p-tracks">
+      <div class="track track-1">
+        <div class="track-lbl">01 — Pour</div>
+        <svg class="pour-svg" viewBox="0 0 200 300" fill="none">
+          <path d="M80 40 L90 80" stroke="rgba(200,151,90,.6)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M90 80 Q95 120 93 160 Q91 200 88 240" stroke="rgba(200,151,90,.8)" stroke-width="4" stroke-linecap="round"><animate attributeName="stroke-dasharray" values="0,300;160,300;160,300" dur="3s" repeatCount="indefinite"/><animate attributeName="stroke-dashoffset" values="0;0;-160" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="3s" repeatCount="indefinite"/></path>
+          <path d="M90 80 Q97 115 95 155 Q93 195 90 235" stroke="rgba(200,151,90,.35)" stroke-width="2" stroke-linecap="round"><animate attributeName="stroke-dasharray" values="0,300;150,300;150,300" dur="3s" begin=".2s" repeatCount="indefinite"/><animate attributeName="stroke-dashoffset" values="0;0;-150" dur="3s" begin=".2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.7;0" dur="3s" begin=".2s" repeatCount="indefinite"/></path>
+          <path d="M50 240 L60 280 Q100 296 140 280 L150 240 Z" fill="rgba(45,26,14,.8)" stroke="rgba(200,151,90,.3)" stroke-width="1.5"/>
+          <ellipse cx="100" cy="240" rx="50" ry="8" fill="rgba(45,26,14,.9)" stroke="rgba(200,151,90,.3)" stroke-width="1"/>
+          <ellipse cx="100" cy="240" rx="46" ry="7"><animate attributeName="fill" values="#1a0f0a;rgba(200,151,90,.2);#1a0f0a" dur="3s" repeatCount="indefinite"/></ellipse>
+          <ellipse cx="100" cy="240" rx="10" ry="4" fill="none" stroke="rgba(200,151,90,.4)" stroke-width="1"><animate attributeName="rx" values="5;40;5" dur="2s" repeatCount="indefinite"/><animate attributeName="ry" values="2;6;2" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2s" repeatCount="indefinite"/></ellipse>
+          <ellipse cx="80" cy="35" rx="35" ry="22" fill="rgba(45,26,14,.9)" stroke="rgba(200,151,90,.4)" stroke-width="1.5"/>
+          <path d="M45 28 Q45 10 80 10 Q115 10 115 28" fill="rgba(30,15,8,.9)" stroke="rgba(200,151,90,.3)" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="track track-2">
+        <div class="track-lbl">02 — Roast</div>
+        <div style="position:relative;width:240px;height:240px">
+          <div class="beans-orbit">
+            <div class="orbit-bean ob1" style="background:var(--crema);opacity:.9"></div>
+            <div class="orbit-bean ob2" style="background:var(--accent);opacity:.7"></div>
+            <div class="orbit-bean ob3" style="background:var(--crema);opacity:.8"></div>
+            <div class="orbit-bean ob4" style="background:#8b4513;opacity:.6"></div>
+            <div class="orbit-bean ob5" style="background:var(--crema);opacity:.9"></div>
+            <div class="orbit-bean ob6" style="background:var(--accent);opacity:.7"></div>
+            <div class="orbit-bean ob7" style="background:var(--crema);opacity:.8"></div>
+            <div class="orbit-bean ob8" style="background:#8b4513;opacity:.6"></div>
+          </div>
+          <div class="orbit-center">☕</div>
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:155px;height:155px;border:1px solid rgba(200,151,90,.12);border-radius:50%;animation:orbitSpin 6s linear infinite reverse"></div>
+        </div>
+      </div>
+      <div class="track track-3">
+        <div class="track-lbl">03 — Taste</div>
+        <svg class="wave-svg" viewBox="0 0 800 400" preserveAspectRatio="none">
+          <path class="wave-path" d="M-100,200 C0,150 100,250 200,200 C300,150 400,250 500,200 C600,150 700,250 900,200"/>
+          <path class="wave-path" d="M-100,200 C0,250 100,150 200,200 C300,250 400,150 500,200 C600,250 700,150 900,200"/>
+          <path class="wave-path" d="M-100,200 C50,170 150,230 250,200 C350,170 450,230 550,200 C650,170 750,230 900,200"/>
+          <circle cx="200" cy="200" r="4" fill="var(--crema)" opacity=".6"><animateMotion dur="4s" repeatCount="indefinite" path="M-100,200 C0,150 100,250 200,200 C300,150 400,250 500,200 C600,150 700,250 900,200"/></circle>
+          <circle cx="200" cy="200" r="3" fill="var(--bright)" opacity=".4"><animateMotion dur="6s" repeatCount="indefinite" begin="-2s" path="M-100,200 C0,250 100,150 200,200 C300,250 400,150 500,200 C600,250 700,150 900,200"/></circle>
+        </svg>
+        <div class="wave-txt">Acidity<br>Body<br>Finish</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ██████ COLLECTION ██████ -->
+<section id="collection">
+  <div class="collection-top">
+    <div class="section-label reveal" style="justify-content:center">The Collection</div>
+    <h2 class="section-title reveal rd1">Every Cup Has a <em>Story</em></h2>
+  </div>
+
+  <!-- Product 1: Yirga Dawn -->
+  <div class="product-detail reveal">
+    <div class="pd-visual pd-v1">
+      <div class="pd-badge">Light Roast · Signature</div>
+      <svg viewBox="0 0 160 180" fill="none" width="160" height="180" style="position:relative;z-index:2">
+        <ellipse cx="80" cy="130" rx="55" ry="8" fill="rgba(45,26,14,.7)"/>
+        <path d="M25 80 L33 135 Q80 150 127 135 L135 80Z" fill="#2d1a0e" stroke="rgba(200,151,90,.4)" stroke-width="1.5"/>
+        <ellipse cx="80" cy="80" rx="55" ry="9" fill="#1a0f0a" stroke="rgba(200,151,90,.3)" stroke-width="1"/>
+        <ellipse cx="80" cy="80" rx="50" ry="8" fill="rgba(245,220,180,.1)"><animate attributeName="rx" values="50;46;50" dur="4s" repeatCount="indefinite"/></ellipse>
+        <circle cx="80" cy="80" r="32" fill="none" stroke="rgba(200,151,90,.2)" stroke-width="1"><animateTransform attributeName="transform" type="rotate" from="0 80 80" to="360 80 80" dur="10s" repeatCount="indefinite"/></circle>
+        <path d="M135 95 Q160 95 160 115 Q160 135 135 135" stroke="rgba(200,151,90,.4)" stroke-width="10" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="pd-score">SCA 91</div>
+    </div>
+    <div class="pd-info">
+      <div class="pd-roast-lbl">Light Roast · Single Origin · Ethiopia</div>
+      <div class="pd-name">Yirga Dawn</div>
+      <div class="pd-origin">🇪🇹 Yirgacheffe, Gedeo Zone · 1,900m · Kochere Cooperative</div>
+      <p class="pd-desc">Grown by the Kochere Cooperative on steep volcanic hillsides in Ethiopia's most celebrated coffee region. A washed process lot with extraordinary clarity — the kind that makes you stop mid-sip. Electric brightness from high altitude and mineral-rich soil, with floral esters preserved by precise light roasting.</p>
+      <div class="pd-fl-lbl">Tasting Notes</div>
+      <div class="pd-flavors"><span class="pd-chip">Jasmine</span><span class="pd-chip">Bergamot</span><span class="pd-chip">Stone Fruit</span><span class="pd-chip">Honey</span><span class="pd-chip">Lemon Zest</span></div>
+      <div class="pd-specs">
+        <div><div class="pd-spec-key">Variety</div><div class="pd-spec-val">Heirloom Ethiopica</div></div>
+        <div><div class="pd-spec-key">Process</div><div class="pd-spec-val">Washed, 36h Ferment</div></div>
+        <div><div class="pd-spec-key">Harvest</div><div class="pd-spec-val">November 2025</div></div>
+        <div><div class="pd-spec-key">Roast Level</div><div class="pd-spec-val">Light (City+)</div></div>
+        <div><div class="pd-spec-key">Acidity</div><div class="pd-spec-val">High · Bright · Clean</div></div>
+        <div><div class="pd-spec-key">Body</div><div class="pd-spec-val">Light · Tea-like</div></div>
+      </div>
+      <div class="pd-price-row">
+        <div class="pd-price">₹2,350 <span class="pd-per">/ 250g</span></div>
+        <div class="pd-alt">₹4,200 / 500g</div>
+        <a href="#" class="btn-primary" style="font-size:.62rem;padding:.85rem 1.8rem">Add to Cart</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product 2: Huila Reserve -->
+  <div class="product-detail pd-rev reveal">
+    <div class="pd-visual pd-v2">
+      <div class="pd-badge" style="background:var(--accent)">Medium Roast · Bestseller</div>
+      <svg viewBox="0 0 160 180" fill="none" width="160" height="180" style="position:relative;z-index:2">
+        <ellipse cx="80" cy="130" rx="55" ry="8" fill="rgba(45,26,14,.7)"/>
+        <path d="M25 80 L33 135 Q80 150 127 135 L135 80Z" fill="#2d1a0e" stroke="rgba(212,120,58,.4)" stroke-width="1.5"/>
+        <ellipse cx="80" cy="80" rx="55" ry="9" fill="#1a0f0a" stroke="rgba(212,120,58,.3)" stroke-width="1"/>
+        <ellipse cx="80" cy="80" rx="50" ry="8" fill="rgba(212,120,58,.1)"><animate attributeName="rx" values="50;46;50" dur="5s" repeatCount="indefinite"/></ellipse>
+        <circle cx="80" cy="80" r="32" fill="none" stroke="rgba(212,120,58,.2)" stroke-width="1"><animateTransform attributeName="transform" type="rotate" from="360 80 80" to="0 80 80" dur="8s" repeatCount="indefinite"/></circle>
+        <path d="M135 95 Q160 95 160 115 Q160 135 135 135" stroke="rgba(212,120,58,.4)" stroke-width="10" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="pd-score" style="background:var(--accent)">SCA 89</div>
+    </div>
+    <div class="pd-info">
+      <div class="pd-roast-lbl">Medium Roast · Single Origin · Colombia</div>
+      <div class="pd-name">Huila Reserve</div>
+      <div class="pd-origin">🇨🇴 Huila Department · 1,750m · Rodrigo Muñoz Farm</div>
+      <p class="pd-desc">From the misty slopes of Huila — Colombia's most decorated coffee region. This lot comes from a single 4-hectare farm owned by Rodrigo Muñoz, whose family has cultivated Caturra and Castillo varieties for three generations. Medium roasted to unlock full chocolate depth without masking the region's signature brightness.</p>
+      <div class="pd-fl-lbl">Tasting Notes</div>
+      <div class="pd-flavors"><span class="pd-chip">Dark Chocolate</span><span class="pd-chip">Red Apple</span><span class="pd-chip">Caramel</span><span class="pd-chip">Brown Sugar</span><span class="pd-chip">Walnut</span></div>
+      <div class="pd-specs">
+        <div><div class="pd-spec-key">Variety</div><div class="pd-spec-val">Caturra, Castillo</div></div>
+        <div><div class="pd-spec-key">Process</div><div class="pd-spec-val">Semi-Lavado Washed</div></div>
+        <div><div class="pd-spec-key">Harvest</div><div class="pd-spec-val">October 2025</div></div>
+        <div><div class="pd-spec-key">Roast Level</div><div class="pd-spec-val">Medium (Full City)</div></div>
+        <div><div class="pd-spec-key">Acidity</div><div class="pd-spec-val">Medium · Apple-like</div></div>
+        <div><div class="pd-spec-key">Body</div><div class="pd-spec-val">Full · Creamy</div></div>
+      </div>
+      <div class="pd-price-row">
+        <div class="pd-price">₹2,690 <span class="pd-per">/ 250g</span></div>
+        <div class="pd-alt">₹4,990 / 500g</div>
+        <a href="#" class="btn-primary" style="font-size:.62rem;padding:.85rem 1.8rem;background:var(--accent)">Add to Cart</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product 3: Geisha No.7 -->
+  <div class="product-detail reveal">
+    <div class="pd-visual pd-v3">
+      <div class="pd-badge" style="background:var(--bright);color:var(--espresso)">Limited — 18 Bags Left</div>
+      <svg viewBox="0 0 160 180" fill="none" width="160" height="180" style="position:relative;z-index:2">
+        <ellipse cx="80" cy="130" rx="55" ry="8" fill="rgba(45,26,14,.7)"/>
+        <path d="M25 80 L33 135 Q80 150 127 135 L135 80Z" fill="#2d1a0e" stroke="rgba(242,192,102,.4)" stroke-width="1.5"/>
+        <ellipse cx="80" cy="80" rx="55" ry="9" fill="#1a0f0a" stroke="rgba(242,192,102,.3)" stroke-width="1"/>
+        <ellipse cx="80" cy="80" rx="50" ry="8" fill="rgba(242,192,102,.09)"><animate attributeName="rx" values="50;46;50" dur="3s" repeatCount="indefinite"/></ellipse>
+        <circle cx="80" cy="80" r="32" fill="none" stroke="rgba(242,192,102,.26)" stroke-width="1.5"><animateTransform attributeName="transform" type="rotate" from="0 80 80" to="360 80 80" dur="6s" repeatCount="indefinite"/></circle>
+        <circle cx="80" cy="80" r="18" fill="none" stroke="rgba(242,192,102,.16)" stroke-width="1"><animateTransform attributeName="transform" type="rotate" from="360 80 80" to="0 80 80" dur="4s" repeatCount="indefinite"/></circle>
+        <path d="M135 95 Q160 95 160 115 Q160 135 135 135" stroke="rgba(242,192,102,.4)" stroke-width="10" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="pd-score" style="background:var(--bright);color:var(--espresso)">SCA 94</div>
+    </div>
+    <div class="pd-info">
+      <div class="pd-roast-lbl">Natural Process · Geisha · Micro-lot · 40 Bags Only</div>
+      <div class="pd-name">Geisha No.7</div>
+      <div class="pd-origin">🇵🇪 Junín Region, Peru · 2,100m · Don Alejandro Quispe</div>
+      <p class="pd-desc">Our rarest release — 40 bags of Geisha variety from a 2-hectare micro-lot at 2,100m. Processed using 120-hour extended natural fermentation, then dried on raised beds for 28 days. The seventh harvest from Geisha plants sourced from Panama's Hacienda La Esmeralda — and the finest we've ever received. Extraordinary fruit sugar concentration that no other process can replicate.</p>
+      <div class="pd-fl-lbl">Tasting Notes</div>
+      <div class="pd-flavors"><span class="pd-chip">White Peach</span><span class="pd-chip">Rose Water</span><span class="pd-chip">Honey</span><span class="pd-chip">Lavender</span><span class="pd-chip">Papaya</span></div>
+      <div class="pd-specs">
+        <div><div class="pd-spec-key">Variety</div><div class="pd-spec-val">Geisha (Panama Clone)</div></div>
+        <div><div class="pd-spec-key">Process</div><div class="pd-spec-val">Extended Natural, 120h</div></div>
+        <div><div class="pd-spec-key">Harvest</div><div class="pd-spec-val">August 2025 · Micro-lot</div></div>
+        <div><div class="pd-spec-key">Roast Level</div><div class="pd-spec-val">Light (Cinnamon)</div></div>
+        <div><div class="pd-spec-key">Acidity</div><div class="pd-spec-val">Delicate · Winey</div></div>
+        <div><div class="pd-spec-key">Body</div><div class="pd-spec-val">Silky · Medium-Full</div></div>
+      </div>
+      <div class="pd-price-row">
+        <div class="pd-price">₹4,850 <span class="pd-per">/ 100g</span></div>
+        <div class="pd-alt" style="color:var(--accent)">⚠ Only 18 bags remain</div>
+        <a href="#" class="btn-primary" style="font-size:.62rem;padding:.85rem 1.8rem;background:var(--bright);color:var(--espresso)">Reserve Yours</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ██████ STORY ██████ -->
+<section id="story">
+  <div class="story-bg-word">EBRU</div>
+
+  <div class="story-head">
+    <div class="section-label reveal" style="justify-content:center">Our Story</div>
+    <h2 class="section-title reveal rd1" style="text-align:center">A Roastery Born<br>from <em>Frustration</em></h2>
+    <p class="story-intro reveal rd2">EBRU started not with a business plan, but with a complaint. Founder Meera Pillai was tired of paying a premium for coffee that arrived stale, shipped like furniture, treated like a commodity.</p>
+  </div>
+
+  <div class="story-chapters">
+    <div class="sc reveal">
+      <div class="sc-year">2019</div>
+      <div>
+        <div class="sc-title">The Problem</div>
+        <p class="sc-body">Meera was a product designer by day and a coffee obsessive by night. After six years sourcing beans from European roasteries — waiting two weeks only to receive coffee 20 days past roast — she started roasting on a stovetop pan in her Mumbai apartment. Within six weeks she'd burned through 8 kilograms of green beans and developed her first stable profile for an Ethiopian lot. She gave bags to friends. The feedback was unanimous: this was different.</p>
+      </div>
+    </div>
+    <div class="sc reveal rd1">
+      <div class="sc-year">2020</div>
+      <div>
+        <div class="sc-title">The Name</div>
+        <p class="sc-body">Ebru is a Turkish word for the art of paper marbling — floating pigments on water and drawing them into intricate, unrepeatable patterns before transfer. Every piece is unique; no two are ever the same. "That's what coffee roasting is," Meera explains. "Every batch is a one-time event. The same bean, the same machine, different humidity that morning — and the cup changes." The studio was registered in January 2020, one month before the world shut down.</p>
+      </div>
+    </div>
+    <div class="sc reveal rd2">
+      <div class="sc-year">2021</div>
+      <div>
+        <div class="sc-title">The First Farm Trip</div>
+        <p class="sc-body">In February 2021, Meera flew to Ethiopia with a notebook and no supplier contacts. Three weeks in Yirgacheffe visiting cooperatives, cupping green lots, learning processing stations. She returned with a 60 kg sack of Kochere Cooperative beans and a relationship now four years strong. "I've never bought coffee from a catalogue. I've only ever bought it from someone whose name I know." The Colombia connection came through a World Coffee Events qualifier in Bangalore. Peru took two failed trips, six months of emails, and one very stubborn spreadsheet.</p>
+      </div>
+    </div>
+    <div class="sc reveal rd3">
+      <div class="sc-year">2024</div>
+      <div>
+        <div class="sc-title">Today — Bandra, Mumbai</div>
+        <p class="sc-body">EBRU now operates from a 600 sq ft roasting studio in Bandra, Mumbai. The team is four people: Meera (roasting, sourcing), Arjun (operations and logistics), Priya (quality control and cupping), and Rajan (Q-Grader, head of production). We roast on Tuesdays and Fridays, ship within 48 hours. No warehousing, no stock sitting on shelves. Everything made to order. We have no plans to scale beyond what we can control. Obsession doesn't scale well. Quality does — but only if you're careful.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team -->
+  <div class="team-wrap">
+    <div class="team-lbl-row"><div class="section-label" style="justify-content:center">The Team</div></div>
+    <div class="team-grid">
+      <div class="team-member reveal">
+        <div class="tm-avatar" style="background:linear-gradient(135deg,#3d1f08,#c8975a)">M</div>
+        <div class="tm-name">Meera Pillai</div>
+        <div class="tm-role">Founder · Head Roaster · Sourcing</div>
+        <div class="tm-note">"I roast coffee the way a painter paints — with a specific outcome in mind, and full acceptance that it might surprise me."</div>
+      </div>
+      <div class="team-member reveal rd1">
+        <div class="tm-avatar" style="background:linear-gradient(135deg,#2d1508,#d4783a)">A</div>
+        <div class="tm-name">Arjun Nair</div>
+        <div class="tm-role">Operations · Logistics · Packaging</div>
+        <div class="tm-note">"If the coffee isn't in your hands within 5 days of roast, we've failed. The product is time as much as it is bean."</div>
+      </div>
+      <div class="team-member reveal rd2">
+        <div class="tm-avatar" style="background:linear-gradient(135deg,#1a0f0a,#f2c066)">P</div>
+        <div class="tm-name">Priya Sharma</div>
+        <div class="tm-role">Quality Control · Cupping Lead</div>
+        <div class="tm-note">"I cup every lot three times. If I can't describe the tasting notes without checking our notes, the coffee isn't ready to ship."</div>
+      </div>
+      <div class="team-member reveal rd3">
+        <div class="tm-avatar" style="background:linear-gradient(135deg,#251209,#c8975a)">R</div>
+        <div class="tm-name">Rajan Krishnan</div>
+        <div class="tm-role">Q-Grader · Head of Production</div>
+        <div class="tm-note">"A Q-Grader certification is just the beginning. What matters is what you do with that precision in a hot roasting room at 6am."</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Press -->
+  <div class="press-wrap reveal">
+    <div class="press-lbl">As Featured In / Awards</div>
+    <div class="press-logos">
+      <div class="press-logo">Mint Lounge<span>Best Indie Roastery 2024</span></div>
+      <div class="press-sep">·</div>
+      <div class="press-logo">Condé Nast Traveller<span>Top 10 Coffee Destinations, India</span></div>
+      <div class="press-sep">·</div>
+      <div class="press-logo">SCA India<span>Specialty Roaster of the Year 2023</span></div>
+      <div class="press-sep">·</div>
+      <div class="press-logo">The Hindu<span>"The Cup Worth the Wait"</span></div>
+    </div>
+  </div>
+
+  <!-- Testimonials -->
+  <div class="section-label reveal" style="justify-content:center;margin-bottom:2.5rem">What People Say</div>
+  <div class="testi-grid">
+    <div class="tcard reveal">
+      <div class="tcard-stars">★★★★★</div>
+      <p class="tcard-quote">The Yirga Dawn made me reconsider everything I thought I knew about light roasts. This is not subtlety — this is clarity. Floral, clean, completely electric.</p>
+      <div class="tcard-author">James Hoffmann</div>
+      <div class="tcard-role">Coffee Writer & Educator, London</div>
+    </div>
+    <div class="tcard reveal rd1">
+      <div class="tcard-stars">★★★★★</div>
+      <p class="tcard-quote">I've been ordering from EBRU for two years. The freshness is unlike anything elsewhere in India. The Huila Reserve is something I keep in my kitchen the way I keep good olive oil.</p>
+      <div class="tcard-author">Ananya Krishnaswamy</div>
+      <div class="tcard-role">Chef, Bengaluru</div>
+    </div>
+    <div class="tcard reveal rd2">
+      <div class="tcard-stars">★★★★★</div>
+      <p class="tcard-quote">Geisha No.7 is the most complex cup I've tasted outside of a competition setting. Peach, lavender, honey — all distinct, none overwhelming. Absolute precision roasting.</p>
+      <div class="tcard-author">Deepak Menon</div>
+      <div class="tcard-role">Barista Champion, Chennai</div>
+    </div>
+  </div>
+
+  <!-- Data band -->
+  <div class="data-band reveal">
+    <div>
+      <p class="data-quote">Coffee is an agricultural product. Treat it like one. Buy fresh, brew with care, stop putting bad water through good beans.</p>
+      <div class="data-author">— Meera Pillai, Founder of EBRU</div>
+    </div>
+    <div class="data-items">
+      <div><div class="data-item"><div class="data-val">94</div><div class="data-lbl">SCA Score — Geisha No.7</div></div><div class="data-bar-wrap"><div class="data-bar-fill" style="width:94%"></div></div></div>
+      <div><div class="data-item"><div class="data-val">3</div><div class="data-lbl">Days Since Last Roast</div></div><div class="data-bar-wrap"><div class="data-bar-fill" style="width:60%;animation-delay:.3s"></div></div></div>
+      <div><div class="data-item"><div class="data-val">17</div><div class="data-lbl">Farm Partners Globally</div></div><div class="data-bar-wrap"><div class="data-bar-fill" style="width:85%;animation-delay:.6s"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-brand">EBRU</div>
+    <p class="footer-tagline">Specialty coffee roasted with intention in a 600 sq ft studio in Bandra, Mumbai. Every batch a conversation between farmer and cup.</p>
+    <div class="footer-links">
+      <a href="#" class="footer-link-btn">Instagram</a>
+      <a href="#" class="footer-link-btn">Newsletter</a>
+    </div>
+  </div>
+  <div class="footer-col">
+    <h4>Shop</h4>
+    <ul>
+      <li>Yirga Dawn — ₹2,350</li>
+      <li>Huila Reserve — ₹2,690</li>
+      <li>Geisha No.7 — ₹4,850</li>
+      <li>Subscription Box</li>
+      <li>Brewing Equipment</li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Learn</h4>
+    <ul>
+      <li>Brew Guides</li>
+      <li>Origin Stories</li>
+      <li>Roast Notes Archive</li>
+      <li>Workshops (Mumbai)</li>
+      <li>Q&amp;A with the Roaster</li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Contact</h4>
+    <ul>
+      <li><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="d5bdb0b9b9ba95b0b7a7a0fbb6ba">[email&#160;protected]</a></li>
+      <li>+91 98200 00000</li>
+      <li>@ebru_coffee</li>
+      <li>Bandra Studio Visits</li>
+      <li>Trade &amp; Café Orders</li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <span>© 2026 EBRU Coffee Roasters, Mumbai — All Rights Reserved</span>
+  <span>Roasted with Intention · Shipped with Urgency</span>
+</div>
+
+<script>
+// ── Core scroll function (no href, no external navigation) ──
+function goTo(id) {
+  closeMM();
+  var el = document.getElementById(id);
+  if (!el) return;
+  var navH = 80;
+  var top = el.getBoundingClientRect().top + window.pageYOffset - navH;
+  window.scrollTo({ top: top, behavior: 'smooth' });
+}
+
+// Mobile menu
+function toggleMM() {
+  var m = document.getElementById('mobileMenu');
+  var b = document.getElementById('hamburger');
+  m.classList.toggle('open');
+  b.classList.toggle('open');
+  document.body.style.overflow = m.classList.contains('open') ? 'hidden' : '';
+}
+function closeMM() {
+  var m = document.getElementById('mobileMenu');
+  var b = document.getElementById('hamburger');
+  m.classList.remove('open');
+  b.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// Custom cursor
+var cursor = document.getElementById('cursor');
+var ring   = document.getElementById('cursorRing');
+var mx=0, my=0, rx=0, ry=0;
+document.addEventListener('mousemove', function(e) {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top  = my + 'px';
+});
+(function ar() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top  = ry + 'px';
+  requestAnimationFrame(ar);
+})();
+document.querySelectorAll('.pd-visual,.team-member,.tcard,.odc,.craft-block').forEach(function(el) {
+  el.addEventListener('mouseenter', function() { cursor.style.width='20px'; cursor.style.height='20px'; ring.style.width='60px'; ring.style.height='60px'; });
+  el.addEventListener('mouseleave', function() { cursor.style.width='12px'; cursor.style.height='12px'; ring.style.width='36px'; ring.style.height='36px'; });
+});
+
+// Scroll reveal
+var revealObserver = new IntersectionObserver(function(entries) {
+  entries.forEach(function(e) { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(function(el) { revealObserver.observe(el); });
+
+// Parallax hero ring
+var cr = document.getElementById('coffeeRing');
+window.addEventListener('scroll', function() {
+  if (cr) {
+    var y = window.scrollY;
+    cr.style.transform = 'translateY(calc(-50% + ' + (y * 0.25) + 'px)) rotate(' + (y * 0.04) + 'deg)';
+  }
+}, { passive: true });
+
+// Active nav highlight
+var navSections = document.querySelectorAll('section[id]');
+var navLinks    = document.querySelectorAll('.nav-links a');
+function updateActiveNav() {
+  var scrollY = window.scrollY + 140;
+  navSections.forEach(function(sec) {
+    if (scrollY >= sec.offsetTop && scrollY < sec.offsetTop + sec.offsetHeight) {
+      navLinks.forEach(function(a) { a.classList.remove('active'); });
+      var match = document.querySelector('.nav-links a[data-target="' + sec.id + '"]');
+      if (match) match.classList.add('active');
+    }
+  });
+}
+window.addEventListener('scroll', updateActiveNav, { passive: true });
+updateActiveNav();
+</script>
+</body>
+</html>
